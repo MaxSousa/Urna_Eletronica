@@ -151,7 +151,7 @@
   <div class="sucesso-icone">✅</div>
   <div class="sucesso-titulo">Voto registrado!</div>
   <div class="sucesso-sub" id="sucessoSub">Obrigado por participar</div>
-  <div class="countdown" id="countdown">10</div>
+  <div class="countdown" id="countdown">5</div>
   <div class="sucesso-aviso">Aguarde para o próximo votante</div>
 </div>
 
@@ -272,7 +272,7 @@ function mostrarSucesso(nome){
     nome==='Voto em Branco'?'Voto em branco registrado':`Voto na ${nome} registrado`;
   const ov=document.getElementById('overlaySucesso'), cd=document.getElementById('countdown');
   ov.classList.add('visivel');
-  let seg=10; cd.textContent=seg;
+  let seg=5; cd.textContent=seg;
   const t=setInterval(()=>{ seg--; cd.textContent=seg; if(seg<=0){clearInterval(t);ov.classList.remove('visivel');destravarUrna();}},1000);
 }
 
