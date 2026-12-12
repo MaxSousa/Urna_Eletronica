@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Lista de Votos — Grêmio Estudantil</title>
+  <link rel="stylesheet" href="urna.css">
+</head>
+<body class="pagina-body">
+
+<div id="telaLogin" class="login-wrap" style="display:none">
+  <div class="login-box">
+    <div class="modal-fotos">
+      <img src="logo_escola.png" alt="Logo Escola" style="height:52px;width:auto;object-fit:contain" onerror="this.style.display='none'">
+    </div>
+    <h2>Lista de Votos</h2>
+    <p>Acesso restrito à mesa eleitoral. Os registros são anônimos — apenas data, hora e chapa escolhida.</p>
+    <input type="password" id="inputSenha" placeholder="Senha de mesa" autocomplete="off">
+    <button type="button" class="btn-confirmar" id="btnEntrar">Entrar</button>
+    <div class="login-erro" id="loginErro"></div>
+    <p style="margin-top:1rem;margin-bottom:0">
+      <a href="index.html" class="btn-header btn-voltar" style="display:inline-flex">← Voltar à urna</a>
+    </p>
+  </div>
+</div>
+
+<div id="conteudo" class="pagina" style="display:none">
+  <header>
+    <div class="header-titulo">
+      <img src="logo_escola.png" alt="Logo Escola">
+      <div>
+        <h1>Registro de Votação</h1>
+        <p>Grêmio Estudantil 2026 — votação anônima</p>
+      </div>
+    </div>
+    <div class="header-direita">
+      <div class="relogio" id="relogio">00:00:00</div>
+      <div class="header-botoes">
+        <a href="index.html" class="btn-header btn-voltar">← Urna</a>
+        <button type="button" class="btn-header btn-atualizar" id="btnAtualizar">↻ Atualizar</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="instrucao">Registros anônimos — exibidos apenas para controle da mesa eleitoral</div>
+
+  <div class="resumo">
+    <div class="card"><span>Total de votos</span><strong id="totalVotos">—</strong></div>
+    <div class="card"><span>Última atualização</span><strong id="ultimaAtualizacao" class="card-hora">—</strong></div>
+  </div>
+
+  <div class="painel">
+    <div class="painel-topo">
+      <span>Histórico (mais recentes primeiro)</span>
+      <span class="status-dot"><span class="dot"></span>Atualização a cada 5s</span>
+    </div>
+    <div class="tabela-wrap" id="tabelaWrap">
+      <div class="carregando">Carregando votos...</div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="total-votos">Votos listados: <strong id="totalRodape">—</strong></div>
+    <div class="status-dot"><div class="dot"></div>Painel da mesa</div>
+  </footer>
+</div>
+
+<script>
+const API = 'api3.php?acao=lista_votos';
+let senha = sessionStorage.getItem('senhaListaVotos') || '';
+let timer = null;
+
+function atualizarRelogio() {
+  const d = new Date();
+  const el = document.getElementById('relogio');
+  if (el) {
+    el.textContent = [d.getHours(), d.getMinutes(), d.getSeconds()]
+      .map(n => String(n).padStart(2, '0')).join(':');
+  }
+}
+setInterval(atualizarRelogio, 1000);
+
+function formatarDataHora(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso.replace(' ', 'T'));
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleString('pt-BR', {
+    day: '2-digit', month: '2-digit', year: 'numeric',
+    hour: '2-digit', minute: '2-digit', second: '2-digit'
+  });
+}
+
+function escapar(s) {
+  return String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function renderTabela(votos) {
+  const wrap = document.getElementById('tabelaWrap');
+  if (!votos.length) {
+    wrap.innerHTML = '<div class="vazio">Nenhum voto registrado ainda.</div>';
+    return;
+  }
+
+  const linhas = votos.map(v => {
+    const id = String(v.id).padStart(4, '0');
+    const hora = formatarDataHora(v.data_hora);
+    const badgeCls = v.chapa_numero === null ? 'branco' : '';
+    const escolha = escapar(v.escolha);
+    return { id, hora, badgeCls, escolha };
+  });
+
+  wrap.innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>Registro</th>
+          <th>Data e hora</th>
+          <th>Escolha</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${linhas.map(v => `
+          <tr>
+            <td class="mono">${v.id}</td>
+            <td class="mono">${v.hora}</td>
+            <td><span class="badge ${v.badgeCls}">${v.escolha}</span></td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+    <div class="lista-votos-cards">
+      ${linhas.map(v => `
+        <article class="voto-card">
+          <div class="voto-card-linha">
+            <span>Registro</span>
+            <strong class="mono">${v.id}</strong>
+          </div>
+          <div class="voto-card-linha">
+            <span>Data e hora</span>
+            <strong class="mono">${v.hora}</strong>
+          </div>
+          <div class="voto-card-linha">
+            <span>Escolha</span>
+            <span class="badge ${v.badgeCls}">${v.escolha}</span>
+          </div>
+        </article>
+      `).join('')}
+    </div>`;
+}
+
+async function carregarVotos(silencioso = false) {
+  const btn = document.getElementById('btnAtualizar');
+  if (!silencioso && btn) btn.disabled = true;
+
+  try {
+    const resp = await fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ senha })
+    });
+    const data = await resp.json();
+
+    if (resp.status === 401 || !data.ok) {
+      sessionStorage.removeItem('senhaListaVotos');
+      senha = '';
+      mostrarLogin(data.erro || 'Senha incorreta.');
+      return;
+    }
+
+    document.getElementById('totalVotos').textContent = data.total;
+    document.getElementById('totalRodape').textContent = data.total;
+    document.getElementById('ultimaAtualizacao').textContent =
+      new Date().toLocaleTimeString('pt-BR');
+    renderTabela(data.votos);
+  } catch {
+    document.getElementById('tabelaWrap').innerHTML =
+      '<div class="erro">Erro de conexão com o servidor.</div>';
+  } finally {
+    if (!silencioso && btn) btn.disabled = false;
+  }
+}
+
+function mostrarLogin(msg = '') {
+  clearInterval(timer);
+  timer = null;
+  document.getElementById('conteudo').style.display = 'none';
+  document.getElementById('telaLogin').style.display = 'flex';
+  document.getElementById('loginErro').textContent = msg;
+  document.getElementById('inputSenha').focus();
+}
+
+function entrar() {
+  senha = document.getElementById('inputSenha').value.trim();
+  if (!senha) {
+    document.getElementById('loginErro').textContent = 'Informe a senha.';
+    return;
+  }
+  sessionStorage.setItem('senhaListaVotos', senha);
+  document.getElementById('telaLogin').style.display = 'none';
+  document.getElementById('conteudo').style.display = 'flex';
+  document.getElementById('loginErro').textContent = '';
+  atualizarRelogio();
+  carregarVotos();
+  timer = setInterval(() => carregarVotos(true), 5000);
+}
+
+document.getElementById('btnEntrar').addEventListener('click', entrar);
+document.getElementById('inputSenha').addEventListener('keydown', e => {
+  if (e.key === 'Enter') entrar();
+});
+document.getElementById('btnAtualizar').addEventListener('click', () => carregarVotos());
+
+if (senha) {
+  document.getElementById('conteudo').style.display = 'flex';
+  atualizarRelogio();
+  carregarVotos();
+  timer = setInterval(() => carregarVotos(true), 5000);
+} else {
+  mostrarLogin();
+}
+</script>
+</body>
+</html>

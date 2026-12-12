@@ -2,479 +2,79 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Urna Eletrônica — Grêmio Estudantil</title>
- <style>
-    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Nunito:wght@400;600;700;800&display=swap');
-
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      /* Cores da Escola */
-      --escola-primaria: #00504b;  /* Verde Petróleo */
-      --escola-secundaria: #0a994e; /* Verde Vibrante */
-      --escola-destaque: #f7980f;   /* Laranja */
-      --escola-brilho: #ffdb21;     /* Amarelo */
-      
-      /* Mapeamento de UI */
-      --cinza-esc: #003a37;        /* Fundo profundo baseado no verde da escola */
-      --cinza-med: #00504b;        /* Superfície dos cards */
-      --cinza-brd: #0a6b65;        /* Bordas sutis */
-      --azul: var(--escola-brilho);
-      --verde: var(--escola-secundaria);
-      --amarelo: var(--escola-brilho);
-      --laranja: var(--escola-destaque);
-      --branco: #f1f5f9;
-      --muted: #a5c0be;            /* Cinza azulado para textos secundários */
-      --perigo: #ef4444;
-    }
-
-    html, body {
-      height: 100%;
-      background: var(--cinza-esc);
-      color: var(--branco);
-      font-family: 'Nunito', sans-serif;
-      user-select: none;
-      overflow: hidden;
-    }
-
-    /* ── LAYOUT GERAL ── */
-    .urna {
-      height: 100vh;
-      display: grid;
-      grid-template-rows: auto 1fr auto;
-      max-width: 640px;
-      margin: 0 auto;
-      padding: 1.25rem;
-      gap: 1rem;
-    }
-
-    /* ── CABEÇALHO ── */
-    header {
-      background: var(--cinza-med);
-      border: 1px solid var(--cinza-brd);
-      border-radius: 14px;
-      padding: 1rem 1.5rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-    }
-
-    .header-titulo {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-    }
-
-    .header-titulo img {
-      height: 45px;
-      width: auto;
-      object-fit: contain;
-    }
-
-    .header-titulo h1 {
-      font-size: 0.95rem;
-      font-weight: 800;
-      line-height: 1.2;
-    }
-
-    .header-titulo p {
-      font-size: 0.72rem;
-      color: var(--escola-brilho);
-      font-weight: 600;
-    }
-
-    .relogio {
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 1.1rem;
-      color: var(--escola-brilho);
-      letter-spacing: 0.05em;
-    }
-
-    /* ── ÁREA CENTRAL ── */
-    .area-central {
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-      overflow: hidden;
-    }
-
-    /* ── INSTRUÇÃO ── */
-    .instrucao {
-      background: rgba(255, 219, 33, 0.1);
-      border: 1px solid rgba(255, 219, 33, 0.25);
-      border-radius: 10px;
-      padding: 0.65rem 1rem;
-      font-size: 0.82rem;
-      color: var(--escola-brilho);
-      text-align: center;
-    }
-
-    /* ── CHAPAS ── */
-    .chapas-lista {
-      display: flex;
-      flex-direction: column;
-      gap: 0.65rem;
-      flex: 1;
-    }
-
-    .btn-chapa {
-      background: var(--cinza-med);
-      border: 2px solid var(--cinza-brd);
-      border-radius: 14px;
-      padding: 1rem 1.25rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      transition: all 0.15s ease;
-      width: 100%;
-      text-align: left;
-      color: var(--branco);
-      font-family: 'Nunito', sans-serif;
-      flex: 1;
-    }
-
-    .btn-chapa:hover:not(:disabled) {
-      border-color: var(--escola-brilho);
-      background: rgba(255, 219, 33, 0.05);
-      transform: translateX(3px);
-    }
-
-    .btn-chapa:active:not(:disabled) {
-      transform: scale(0.98);
-    }
-
-    .btn-chapa:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-
-    .numero-chapa {
-      width: 48px; height: 48px;
-      background: var(--escola-destaque);
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 1.4rem;
-      font-weight: 700;
-      color: var(--cinza-esc);
-      flex-shrink: 0;
-    }
-
-    .info-chapa {
-      flex: 1;
-    }
-
-    .info-chapa strong {
-      display: block;
-      font-size: 0.98rem;
-      font-weight: 800;
-      margin-bottom: 0.15rem;
-    }
-
-    .info-chapa span {
-      font-size: 0.75rem;
-      color: var(--muted);
-      font-style: italic;
-    }
-
-    .seta-chapa {
-      font-size: 1.1rem;
-      color: var(--muted);
-      transition: color 0.15s;
-    }
-
-    .btn-chapa:hover .seta-chapa { color: var(--escola-brilho); }
-
-   /* ── BOTÃO BRANCO (AGORA IGUAL ÀS CHAPAS) ── */
-.btn-branco {
-  background: var(--cinza-med); /* Mesma cor das chapas */
-  border: 2px solid var(--cinza-brd); /* Borda sólida igual */
-  border-radius: 14px;
-  padding: 1rem 1.25rem;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 1rem; /* Mesmo espaçamento interno */
-  transition: all 0.15s ease;
-  width: 100%;
-  text-align: left;
-  color: var(--branco);
-  font-family: 'Nunito', sans-serif;
-  /* flex: 1; -> Remova ou adicione dependendo se quer que ele estique */
-}
-
-/* Efeito de hover igual ao das chapas */
-.btn-branco:hover:not(:disabled) {
-  border-color: var(--escola-brilho);
-  background: rgba(255, 219, 33, 0.05);
-  transform: translateX(3px);
-  color: var(--branco);
-}
-
-    /* ── RODAPÉ COM NÚMERO ── */
-    footer {
-      background: var(--cinza-med);
-      border: 1px solid var(--cinza-brd);
-      border-radius: 12px;
-      padding: 0.75rem 1.5rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .total-votos {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    .total-votos strong {
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 1rem;
-      color: var(--escola-brilho);
-    }
-
-    .status-dot {
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-      font-size: 0.75rem;
-      color: var(--escola-secundaria);
-    }
-
-    .dot {
-      width: 8px; height: 8px;
-      background: var(--escola-secundaria);
-      border-radius: 50%;
-      animation: piscar 1.5s ease-in-out infinite;
-    }
-
-    @keyframes piscar {
-      0%, 100% { opacity: 1; }
-      50%       { opacity: 0.3; }
-    }
-
-    /* ── OVERLAY DE CONFIRMAÇÃO ── */
-    .overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 40, 38, 0.9);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1.5rem;
-      z-index: 100;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s;
-    }
-
-    .overlay.visivel {
-      opacity: 1;
-      pointer-events: all;
-    }
-
-    .modal {
-      background: var(--cinza-med);
-      border: 2px solid var(--cinza-brd);
-      border-radius: 20px;
-      padding: 2rem;
-      width: 100%;
-      max-width: 380px;
-      text-align: center;
-      transform: scale(0.9);
-      transition: transform 0.25s cubic-bezier(0.22,1,0.36,1);
-    }
-
-    .modal-icone {
-      font-size: 3rem;
-      margin-bottom: 0.75rem;
-      display: block;
-      color: var(--escola-brilho);
-    }
-
-    .modal h2 {
-      font-size: 1.2rem;
-      font-weight: 800;
-      margin-bottom: 0.4rem;
-    }
-
-    .modal p {
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-bottom: 1.5rem;
-      line-height: 1.5;
-    }
-
-    .modal-chapa-destaque {
-      background: rgba(255, 219, 33, 0.15);
-      border: 1px solid var(--escola-brilho);
-      border-radius: 10px;
-      padding: 0.75rem 1rem;
-      margin-bottom: 1.5rem;
-      font-weight: 700;
-      font-size: 1rem;
-      color: var(--escola-brilho);
-    }
-
-    .modal-botoes {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.75rem;
-    }
-
-    .btn-cancelar {
-      background: transparent;
-      border: 1px solid var(--cinza-brd);
-      border-radius: 10px;
-      padding: 0.75rem;
-      font-family: 'Nunito', sans-serif;
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--muted);
-      cursor: pointer;
-    }
-
-    .btn-confirmar {
-      background: var(--escola-secundaria);
-      border: none;
-      border-radius: 10px;
-      padding: 0.75rem;
-      font-family: 'Nunito', sans-serif;
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: white;
-      cursor: pointer;
-    }
-
-    /* ── OVERLAY DE SUCESSO ── */
-    .overlay-sucesso {
-      position: fixed;
-      inset: 0;
-      background: var(--escola-primaria);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 1rem;
-      z-index: 200;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.3s;
-    }
-
-    .overlay-sucesso.visivel {
-      opacity: 1;
-      pointer-events: all;
-    }
-
-    .sucesso-icone {
-      width: 100px; height: 100px;
-      background: var(--escola-secundaria);
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 3rem;
-      box-shadow: 0 0 60px rgba(10, 153, 78, 0.4);
-    }
-
-    .sucesso-titulo {
-      font-size: 1.8rem;
-      font-weight: 800;
-      color: var(--escola-brilho);
-    }
-
-    .countdown {
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 3rem;
-      color: var(--escola-destaque);
-      width: 80px; height: 80px;
-      border: 3px solid var(--escola-destaque);
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-</style>
+  <link rel="stylesheet" href="urna.css">
 </head>
-<body>
-
+<body class="urna-body">
 <div class="urna">
-
-  <!-- CABEÇALHO -->
-<header>
+  <header>
     <div class="header-titulo">
-      <img src="logo_escola.png" alt="Logo Escola" style="height: 45px; width: auto; object-fit: contain;">
+      <img src="logo_escola.png" alt="Logo Escola">
       <div>
         <h1>Urna Eletrônica</h1>
         <p>Grêmio Estudantil 2026</p>
       </div>
     </div>
-    <div class="relogio" id="relogio">00:00:00</div>
-
-    <button onclick="gerarRelatorio()" style="background:var(--escola-destaque); border:none; padding:5px 10px; border-radius:5px; cursor:pointer; font-weight:bold; font-size:10px;">📄 GERAR BOLETIM DE URNA</button>
-
-  </header>
-
-  <!-- ÁREA CENTRAL -->
-  <div class="area-central">
-
-    <div class="instrucao">
-      Pressione o número da chapa que deseja votar
-    </div>
-
-    <!-- CHAPAS (preenchidas via JS) -->
-    <div class="chapas-lista" id="listaChapas">
-      <div style="text-align:center;color:var(--muted);padding:2rem;font-size:0.85rem;">
-        Carregando chapas...
+    <div class="header-direita">
+      <div class="relogio" id="relogio">00:00:00</div>
+      <div class="header-botoes">
+        <button type="button" class="btn-header btn-boletim" id="btnBoletim" onclick="tocarSomCliques()">📄 BOLETIM DE URNA</button>
+        <a href="lista_votos.html" class="btn-header btn-lista" onclick="tocarSomCliques()">📋 LISTA DE VOTOS</a>
       </div>
     </div>
+  </header>
 
-    <!-- VOTO EM BRANCO -->
-    <button class="btn-branco" id="btnBranco">
-    <div class="numero-chapa" style="background: var(--muted); color: var(--cinza-esc);">☐</div>
-    <div class="info-chapa">
-      <strong>Votar em Branco</strong>
-      
+  <div class="area-central">
+    <div class="instrucao">Pressione o número da chapa que deseja votar</div>
+    <div class="chapas-lista" id="listaChapas">
+      <div class="msg-estado">Carregando chapas...</div>
     </div>
-    <span class="seta-chapa">›</span>
-  </button>
-
+    <button class="btn-branco" id="btnBranco" onclick="tocarSomBipCurto()">
+      <div class="icone-branco">☐</div>
+      <div class="info-chapa">
+        <div class="chapa-numero-badge">BRANCO</div>
+        <strong>Voto em Branco</strong>
+      </div>
+      <span class="seta-chapa">›</span>
+    </button>
   </div>
 
-  <!-- RODAPÉ -->
   <footer>
-    <div class="total-votos">
-      Total de votos: <strong id="totalVotos">—</strong>
-    </div>
-    <div class="status-dot">
-      <div class="dot"></div>
-      Urna ativa
-    </div>
+    <div class="total-votos">Total de votos: <strong id="totalVotos">—</strong></div>
+    <div class="status-dot"><div class="dot"></div>Urna ativa</div>
   </footer>
-
 </div>
 
-<!-- OVERLAY DE CONFIRMAÇÃO -->
+<div id="telaSenhaBoletim" class="login-wrap boletim-login-wrap" style="display:none">
+  <form class="login-box" id="formSenhaBoletim">
+    <div class="modal-fotos">
+      <img src="logo_escola.png" alt="Logo Escola" style="height:52px;width:auto;object-fit:contain" onerror="this.style.display='none'">
+    </div>
+    <h2>Boletim de Urna</h2>
+    <p>Acesso restrito à mesa eleitoral.</p>
+    <input type="password" id="inputSenhaBoletim" placeholder="Senha de mesa" autocomplete="off">
+    <button type="submit" class="btn-confirmar" id="btnEntrarBoletim">Acessar boletim</button>
+    <div class="login-erro" id="erroSenhaBoletim" role="alert"></div>
+    <button type="button" class="btn-cancelar" id="btnCancelarBoletim">← Voltar à urna</button>
+  </form>
+</div>
+
+<!-- OVERLAY CONFIRMAÇÃO -->
 <div class="overlay" id="overlayConfirm">
   <div class="modal">
-    <span class="modal-icone" id="modalIcone">🗳️</span>
+    <div class="modal-fotos" id="modalFotos"></div>
     <h2 id="modalTitulo">Confirmar voto?</h2>
     <p id="modalDesc">Você está prestes a registrar seu voto. Esta ação não pode ser desfeita.</p>
     <div class="modal-chapa-destaque" id="modalChapa"></div>
     <div class="modal-botoes">
-      <button class="btn-cancelar" id="btnCancelar">✕ Cancelar</button>
-      <button class="btn-confirmar" id="btnConfirmar">✓ Confirmar</button>
+      <button type="button" class="btn-cancelar" id="btnCancelar">✕ Cancelar</button>
+      <button type="button" class="btn-confirmar" id="btnConfirmar">✓ Confirmar</button>
     </div>
   </div>
 </div>
 
-<!-- OVERLAY DE SUCESSO (trava a tela) -->
+<!-- OVERLAY SUCESSO -->
 <div class="overlay-sucesso" id="overlaySucesso">
   <div class="sucesso-icone">✅</div>
   <div class="sucesso-titulo">Voto registrado!</div>
@@ -484,324 +84,249 @@
 </div>
 
 <script>
-// ════════════════════════════════════════════════════════════
-// ESTADO DA URNA
-// ════════════════════════════════════════════════════════════
-let chapas        = [];
-let totalVotos    = 0;
-let votoPendente  = null; // { chapa_id, nome }
-let travada       = false;
+let chapas=[], totalVotos=0, votoPendente=null, travada=false;
 
-// ════════════════════════════════════════════════════════════
-// RELÓGIO
-// ════════════════════════════════════════════════════════════
-function atualizarRelogio() {
-  const agora = new Date();
-  const h = String(agora.getHours()).padStart(2, '0');
-  const m = String(agora.getMinutes()).padStart(2, '0');
-  const s = String(agora.getSeconds()).padStart(2, '0');
-  document.getElementById('relogio').textContent = `${h}:${m}:${s}`;
+function atualizarRelogio(){
+  const d=new Date();
+  document.getElementById('relogio').textContent=
+    [d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,'0')).join(':');
 }
-setInterval(atualizarRelogio, 1000);
-atualizarRelogio();
+setInterval(atualizarRelogio,1000); atualizarRelogio();
 
-// ════════════════════════════════════════════════════════════
-// CARREGAR CHAPAS DO BANCO
-// ════════════════════════════════════════════════════════════
+function imgFoto(url, cls, ic){
+  if(url) return `<img src="${url}" class="${cls}" alt="" onerror="this.outerHTML='<div class=\\'${cls} foto-placeholder\\'>${ic}</div>'">`;
+  return `<div class="${cls} foto-placeholder">${ic}</div>`;
+}
 
-async function carregarChapas() {
-  try {
-    const res  = await fetch('api.php?acao=chapas');
-    const data = await res.json();
-
-    if (!data.ok) throw new Error('Erro ao carregar chapas');
-
-    chapas = data.chapas;
-    totalVotos = data.totalGeral; // Atualiza com o valor real do banco
-
-    document.getElementById('totalVotos').textContent = totalVotos;    
-
+async function carregarChapas(){
+  try{
+    const data=await(await fetch('api3.php?acao=chapas')).json();
+    if(!data.ok) throw new Error();
+    chapas=data.chapas; totalVotos=data.totalGeral;
+    document.getElementById('totalVotos').textContent=totalVotos;
     renderizarChapas();
-  } catch (e) {
-      document.getElementById('listaChapas').innerHTML =
-      '<div style="color:#ef4444;text-align:center;padding:1rem;font-size:0.85rem;">⚠️ Erro ao carregar chapas. Verifique o servidor.</div>';
-    }
+  }catch{
+    document.getElementById('listaChapas').innerHTML=
+      '<div class="msg-estado msg-erro">⚠️ Erro ao carregar chapas. Verifique o servidor.</div>';
+  }
 }
 
+function escapar(s){return s?s.replace(/'/g,"\\'").replace(/"/g,'&quot;').replace(/</g,'&lt;'):''}
 
-function renderizarChapas() {
-  const lista = document.getElementById('listaChapas');
-  lista.innerHTML = chapas.map(c => `
-    <button class="btn-chapa" onclick="abrirConfirmacao(${c.id}, '${escapar(c.nome)}')" id="chapa-${c.id}">
-      <div class="numero-chapa">${c.numero}</div>
-      <div class="info-chapa">
-        <strong>${escapar(c.nome)}</strong>
-        <span>${escapar(c.slogan || '')}</span>
-      </div>
-      <span class="seta-chapa">›</span>
-    </button>
-  `).join('');
+function renderizarChapas(){
+  const lista=document.getElementById('listaChapas');
+  lista.innerHTML=chapas.map(c=>{
+    const p=c.presidente, v=c.vice;
+    return `
+      <button type="button" class="btn-chapa" onclick="abrirConfirmacao(${c.id},'${escapar(c.nome)}',${c.id}), tocarSomBipCurto()" >
+        <div class="bloco-fotos">
+          ${imgFoto(p?.foto_url,'foto-presidente','👤')}
+          ${imgFoto(v?.foto_url,'foto-vice','👤')}
+        </div>
+        <div class="info-chapa">
+          <div class="chapa-numero-badge">${escapar(c.nome)}</div>
+          <strong>${escapar(c.slogan||'')}</strong>
+          <div class="candidatos-nomes">
+            ${p?`<div class="candidato-linha"><span class="cargo-badge cargo-pres">Pres.</span><span>${escapar(p.nome)}</span></div>`:''}
+            ${v?`<div class="candidato-linha"><span class="cargo-badge cargo-vice">Vice</span><span>${escapar(v.nome)}</span></div>`:''}
+          </div>
+        </div>
+        <span class="seta-chapa">›</span>
+      </button>`;
+  }).join('');
 }
 
-function escapar(str) {
-  return str.replace(/'/g, "\\'").replace(/"/g, '&quot;');
-}
-
-// ════════════════════════════════════════════════════════════
-// ABRIR MODAL DE CONFIRMAÇÃO
-// ════════════════════════════════════════════════════════════
-function abrirConfirmacao(chapaId, nomeChapa) {
-  if (travada) return;
-
-  votoPendente = { chapa_id: chapaId, nome: nomeChapa };
-
-  document.getElementById('modalIcone').textContent  = '🗳️';
-  document.getElementById('modalTitulo').textContent  = 'Confirmar voto?';
-  document.getElementById('modalDesc').textContent    = 'Você está prestes a registrar seu voto. Esta ação não pode ser desfeita.';
-  document.getElementById('modalChapa').textContent   = nomeChapa;
-
+function abrirConfirmacao(chapaId, nomeChapa, id){
+  if(travada) return;
+  const c=chapas.find(x=>x.id==id);
+  votoPendente={chapa_id:chapaId, nome:nomeChapa};
+  const mf=document.getElementById('modalFotos');
+  mf.innerHTML = c&&(c.presidente||c.vice)
+    ? imgFoto(c.presidente?.foto_url,'modal-foto-pres','👤')+imgFoto(c.vice?.foto_url,'modal-foto-vice','👤')
+    : '<span style="font-size:2.5rem">🗳️</span>';
+  document.getElementById('modalTitulo').textContent='Confirmar voto?';
+  document.getElementById('modalDesc').textContent='Você está prestes a registrar seu voto. Esta ação não pode ser desfeita.';
+  document.getElementById('modalChapa').textContent=nomeChapa;
   document.getElementById('overlayConfirm').classList.add('visivel');
 }
 
-function abrirConfirmacaoBranco() {
-  if (travada) return;
-
-  votoPendente = { chapa_id: null, nome: 'Voto em Branco' };
-
-  document.getElementById('modalIcone').textContent  = '☐';
-  document.getElementById('modalTitulo').textContent  = 'Votar em branco?';
-  document.getElementById('modalDesc').textContent    = 'Você optou pelo voto em branco. Esta ação não pode ser desfeita.';
-  document.getElementById('modalChapa').textContent   = '— Voto em Branco —';
-
+function abrirConfirmacaoBranco(){
+  if(travada) return;
+  votoPendente={chapa_id:null, nome:'Voto em Branco'};
+  document.getElementById('modalFotos').innerHTML='<span style="font-size:2.5rem">☐</span>';
+  document.getElementById('modalTitulo').textContent='Votar em branco?';
+  document.getElementById('modalDesc').textContent='Você optou pelo voto em branco. Esta ação não pode ser desfeita.';
+  document.getElementById('modalChapa').textContent='— Voto em Branco —';
   document.getElementById('overlayConfirm').classList.add('visivel');
 }
 
-function fecharConfirmacao() {
+function fecharConfirmacao(){
   document.getElementById('overlayConfirm').classList.remove('visivel');
-  votoPendente = null;
+  votoPendente=null;
 }
 
-// ════════════════════════════════════════════════════════════
-// CONFIRMAR E REGISTRAR VOTO
-// ════════════════════════════════════════════════════════════
-async function confirmarVoto() {
-  if (!votoPendente || travada) return;
+async function confirmarVoto(){
+  if(!votoPendente||travada) return;
+  const env={chapa_id:votoPendente.chapa_id}, nome=votoPendente.nome;
+  fecharConfirmacao(); travarUrna();
+  try{
+    const data=await(await fetch('api3.php?acao=votar',{
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(env)
+    })).json();
+    if(data.ok){ totalVotos++; document.getElementById('totalVotos').textContent=totalVotos; mostrarSucesso(nome); }
+    else{ alert('Erro: '+(data.erro||'tente novamente.')); destravarUrna(); }
+  }catch{ alert('Erro de conexão.'); destravarUrna(); }
+}
 
-  // 1. Guardamos os dados que precisamos ANTES de limpar a variável
-  const dadosParaEnviar = { chapa_id: votoPendente.chapa_id };
-  const nomeParaExibir = votoPendente.nome;
-
-  // 2. Agora sim podemos fechar o modal e travar a urna
-  fecharConfirmacao(); 
-  travarUrna();
-
-  try {
-    const res = await fetch('api.php?acao=votar', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(dadosParaEnviar) // Usamos a constante segura
+function tocarSomBipCurto(){
+  try{
+    const a=new Audio('bipCurtoUrna.mp3');
+    a.volume=0.9;
+    a.play().catch(()=>{
+      const ctx=new(window.AudioContext||window.webkitAudioContext)();
+      [[880,0],[880,0.18],[1320,0.36]].forEach(([f,t])=>{
+        const o=ctx.createOscillator(),g=ctx.createGain();
+        o.connect(g);g.connect(ctx.destination);o.frequency.value=f;
+        g.gain.setValueAtTime(0.3,ctx.currentTime+t);
+        g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+t+0.12);
+        o.start(ctx.currentTime+t);o.stop(ctx.currentTime+t+0.15);
+      });
     });
-
-    const data = await res.json();
-
-    if (data.ok) {
-      totalVotos++;
-      document.getElementById('totalVotos').textContent = totalVotos;
-      mostrarSucesso(nomeParaExibir); // Usamos a constante segura
-    } else {
-      alert('Erro ao registrar voto: ' + (data.erro || 'tente novamente.'));
-      destravarUrna();
-    }
-
-  } catch (e) {
-    alert('Erro de conexão. Verifique o servidor.');
-    destravarUrna();
-  }
-  
-  // O votoPendente já foi limpo dentro do fecharConfirmacao(), 
-  
+  }catch{}
 }
 
-// ════════════════════════════════════════════════════════════
-// SOM DE URNA (gerado via Web Audio API — sem arquivo externo)
-// ════════════════════════════════════════════════════════════
-function tocarSomUrna() {
-  try {
-    const audio = new Audio('urna.mp3'); 
-    audio.volume = 0.9; // Ajuste o volume de 0.0 a 1.0
-    audio.play();
-  } catch (e) {
-    console.error("Erro ao tocar o arquivo de áudio:", e);
-  }
+function tocarSomCliques(){
+  try{
+    const a=new Audio('cliqueUrna.mp3');
+    a.volume=0.9;
+    a.play().catch(()=>{
+      const ctx=new(window.AudioContext||window.webkitAudioContext)();
+      [[880,0],[880,0.18],[1320,0.36]].forEach(([f,t])=>{
+        const o=ctx.createOscillator(),g=ctx.createGain();
+        o.connect(g);g.connect(ctx.destination);o.frequency.value=f;
+        g.gain.setValueAtTime(0.3,ctx.currentTime+t);
+        g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+t+0.12);
+        o.start(ctx.currentTime+t);o.stop(ctx.currentTime+t+0.15);
+      });
+    });
+  }catch{}
 }
 
-// ════════════════════════════════════════════════════════════
-// TELA DE SUCESSO + COUNTDOWN DE 5 SEGUNDOS
-// ════════════════════════════════════════════════════════════
-function mostrarSucesso(nomeVoto) {
+function tocarSomUrna(){
+  try{
+    const a=new Audio('urna.mp3');
+    a.volume=0.9;
+    a.play().catch(()=>{
+      const ctx=new(window.AudioContext||window.webkitAudioContext)();
+      [[880,0],[880,0.18],[1320,0.36]].forEach(([f,t])=>{
+        const o=ctx.createOscillator(),g=ctx.createGain();
+        o.connect(g);g.connect(ctx.destination);o.frequency.value=f;
+        g.gain.setValueAtTime(0.3,ctx.currentTime+t);
+        g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+t+0.12);
+        o.start(ctx.currentTime+t);o.stop(ctx.currentTime+t+0.15);
+      });
+    });
+  }catch{}
+}
+
+function mostrarSucesso(nome){
   tocarSomUrna();
+  document.getElementById('sucessoSub').textContent=
+    nome==='Voto em Branco'?'Voto em branco registrado':`Voto na ${nome} registrado`;
+  const ov=document.getElementById('overlaySucesso'), cd=document.getElementById('countdown');
+  ov.classList.add('visivel');
+  let seg=5; cd.textContent=seg;
+  const t=setInterval(()=>{ seg--; cd.textContent=seg; if(seg<=0){clearInterval(t);ov.classList.remove('visivel');destravarUrna();}},1000);
+}
 
-  const sub = nomeVoto === 'Voto em Branco' ? 'Voto em branco registrado' : `Voto na ${nomeVoto} registrado`;
-  document.getElementById('sucessoSub').textContent = sub;
+function travarUrna(){ travada=true; document.querySelectorAll('.btn-chapa,.btn-branco').forEach(b=>b.disabled=true); }
+function destravarUrna(){ travada=false; document.querySelectorAll('.btn-chapa,.btn-branco').forEach(b=>b.disabled=false); }
 
-  const overlaySucesso = document.getElementById('overlaySucesso');
-  const countdownEl   = document.getElementById('countdown');
-  overlaySucesso.classList.add('visivel');
+document.getElementById('btnBranco').addEventListener('click',abrirConfirmacaoBranco);
+document.getElementById('btnCancelar').addEventListener('click',fecharConfirmacao);
+document.getElementById('btnConfirmar').addEventListener('click',confirmarVoto);
+document.getElementById('overlayConfirm').addEventListener('click',function(e){if(e.target===this)fecharConfirmacao();});
+document.getElementById('btnBoletim').addEventListener('click',mostrarLoginBoletim);
+document.getElementById('btnCancelarBoletim').addEventListener('click',fecharLoginBoletim);
+document.getElementById('formSenhaBoletim').addEventListener('submit',consultarRelatorio);
 
-  let seg = 5;
-  countdownEl.textContent = seg;
+function mostrarLoginBoletim(){
+  document.getElementById('erroSenhaBoletim').textContent='';
+  document.getElementById('inputSenhaBoletim').value='';
+  document.getElementById('telaSenhaBoletim').style.display='flex';
+  document.getElementById('inputSenhaBoletim').focus();
+}
 
-  const timer = setInterval(() => {
-    seg--;
-    countdownEl.textContent = seg;
-    if (seg <= 0) {
-      clearInterval(timer);
-      overlaySucesso.classList.remove('visivel');
-      destravarUrna();
+function fecharLoginBoletim(){
+  document.getElementById('telaSenhaBoletim').style.display='none';
+}
+
+async function consultarRelatorio(event){
+  event.preventDefault();
+  const input=document.getElementById('inputSenhaBoletim');
+  const erro=document.getElementById('erroSenhaBoletim');
+  const botao=document.getElementById('btnEntrarBoletim');
+  const senha=input.value.trim();
+  if(!senha){
+    erro.textContent='Informe a senha.';
+    input.focus();
+    return;
+  }
+
+  botao.disabled=true;
+  erro.textContent='';
+  let data;
+  try{
+    const resp=await fetch('api3.php?acao=relatorio',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({senha})
+    });
+    data=await resp.json();
+    if(!resp.ok||!data.ok){
+      erro.textContent=data.erro||'Erro ao buscar dados.';
+      return;
     }
-  }, 1000);
+  }catch{
+    erro.textContent='Erro de conexão com o servidor.';
+    return;
+  }finally{
+    botao.disabled=false;
+  }
+
+  fecharLoginBoletim();
+  const max=Math.max(...data.relatorio.map(c=>c.total)), tot=totalVotos;
+  const win=window.open('','PRINT','height=620,width=460');
+  win.document.write(`<html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Boletim de Urna</title>
+  <style>body{font-family:'Courier New',monospace;padding:20px;color:#000;text-align:center;font-size:14px;max-width:460px;margin:0 auto}
+  .topo{border-bottom:2px solid #000;margin-bottom:15px;padding-bottom:10px}
+  .logo{height:60px;filter:grayscale(1);margin-bottom:8px;max-width:100%}
+  .item{display:flex;justify-content:space-between;margin:8px 0;text-align:left;gap:8px;flex-wrap:wrap}
+  .v{font-weight:bold;background:#eee;padding:2px 5px;border:1px solid #000}
+  .p{font-style:italic;color:#444;margin-left:8px}
+  .tot{border-top:2px dashed #000;margin-top:15px;font-weight:bold;padding-top:10px;font-size:16px}
+  .as{margin-top:50px;border-top:1px solid #000;display:inline-block;width:80%;padding-top:5px}</style></head><body>
+  <div class="topo">
+    <img src="logo_escola2.png" class="logo" alt="" onerror="this.style.display='none'">
+    <h2>BOLETIM DE URNA</h2><p><strong>Grêmio Estudantil 2026</strong></p>
+    <p>${new Date().toLocaleDateString()} — ${new Date().toLocaleTimeString()}</p>
+  </div>
+  <div style="text-align:left;margin-bottom:10px;font-weight:bold">RESULTADO POR CHAPA:</div>
+  ${data.relatorio.map(c=>{
+    const pc=tot>0?((c.total/tot)*100).toFixed(1):'0.0',w=c.total===max&&c.total>0;
+    return `<div class="item ${w?'v':''}"><span>${String(c.numero).padStart(2,'0')} - ${c.nome.toUpperCase()}${w?' 🏆':''}</span><span>${String(c.total).padStart(3,'0')}<span class="p">(${pc}%)</span></span></div>`;
+  }).join('')}
+  <div class="item"><span>VOTOS EM BRANCO</span><span>${String(data.brancos).padStart(3,'0')}<span class="p">(${tot>0?((data.brancos/tot)*100).toFixed(1):'0.0'}%)</span></span></div>
+  <div class="tot item"><span>TOTAL DE VOTOS</span><span>${String(tot).padStart(3,'0')} (100%)</span></div>
+  ${max>0?`<div style="margin-top:20px;border:1px double #000;padding:10px"><strong>RESULTADO FINAL:</strong><br>A CHAPA MAIS VOTADA OBTEVE ${max} VOTOS.</div>`:''}
+  <div style="margin-top:50px"><div class="as">Assinatura do Presidente de Mesa</div>
+  ${data.relatorio.map(c=>`<div class="as" style="margin-top:35px;width:70%">Presidente da ${c.nome.toUpperCase()}</div>`).join('')}
+  </div></body></html>`);
+  const img=win.document.querySelector('img');
+  if(!img||img.complete) win.print(); else img.onload=()=>win.print();
 }
 
-// ════════════════════════════════════════════════════════════
-// TRAVAR / DESTRAVAR BOTÕES
-// ════════════════════════════════════════════════════════════
-function travarUrna() {
-  travada = true;
-  document.querySelectorAll('.btn-chapa, .btn-branco').forEach(b => b.disabled = true);
-}
-
-function destravarUrna() {
-  travada = false;
-  document.querySelectorAll('.btn-chapa, .btn-branco').forEach(b => b.disabled = false);
-}
-
-// ════════════════════════════════════════════════════════════
-// EVENTOS
-// ════════════════════════════════════════════════════════════
-document.getElementById('btnBranco').addEventListener('click',    abrirConfirmacaoBranco);
-document.getElementById('btnCancelar').addEventListener('click',  fecharConfirmacao);
-document.getElementById('btnConfirmar').addEventListener('click', confirmarVoto);
-
-// Fechar modal clicando fora
-document.getElementById('overlayConfirm').addEventListener('click', function(e) {
-  if (e.target === this) fecharConfirmacao();
-});
-
-// ════════════════════════════════════════════════════════════
-// INICIALIZAR
-// ════════════════════════════════════════════════════════════
 carregarChapas();
-
-// ════════════════════════════════════════════════════════════
-// GERAR RELATÓTIO
-// ════════════════════════════════════════════════════════════
-
-
-async function gerarRelatorio() {
-  const senha = prompt("Digite a senha de encerramento:");
-  if (senha !== "1234") return alert("Senha incorreta!");
-
-  const res = await fetch('api.php?acao=relatorio');
-  const data = await res.json();
-
-  if (!data.ok) return alert("Erro ao buscar dados");
-
-  // Identificar a chapa vencedora (maior total)
-  const maiorVoto = Math.max(...data.relatorio.map(c => c.total));
-  const totalGeralCalculado = totalVotos;
-
-  const win = window.open('', 'PRINT', 'height=600,width=450');
-  win.document.write(`
-    <html>
-      <head>
-        <title>Boletim de Urna</title>
-        <style>
-          body { font-family: 'Courier New', monospace; padding: 20px; color: #000; text-align: center; font-size: 14px; }
-          .topo { border-bottom: 2px solid #000; margin-bottom: 15px; padding-bottom: 10px; }
-          .logo-pdf { height: 60px; width: auto; margin-bottom: 10px; filter: grayscale(1); }
-          .item { display: flex; justify-content: space-between; margin: 8px 0; text-align: left; }
-          .vencedor { font-weight: bold; background: #eee; padding: 2px 5px; border: 1px solid #000; }
-          .porcentagem { font-style: italic; color: #444; margin-left: 10px; }
-          .total { border-top: 2px dashed #000; margin-top: 15px; font-weight: bold; padding-top: 10px; font-size: 16px; }
-          .assinatura { margin-top: 60px; border-top: 1px solid #000; display: inline-block; width: 80%; padding-top: 5px; }
-          @media print { .no-print { display: none; } }
-        </style>
-      </head>
-      <body>
-        <div class="topo">
-          <img src="logo_escola2.png" class="logo-pdf" alt="Logo">
-          <h2>BOLETIM DE URNA</h2>
-          <p><strong>Grêmio Estudantil 2026</strong></p>
-          <p>Data: ${new Date().toLocaleDateString()} - ${new Date().toLocaleTimeString()}</p>
-        </div>
-        
-        <div style="text-align: left; margin-bottom: 10px; font-weight: bold;">RESULTADO POR CHAPA:</div>
-
-        ${data.relatorio.map(c => {
-          // Cálculo da porcentagem
-          const perc = totalGeralCalculado > 0 ? ((c.total / totalGeralCalculado) * 100).toFixed(1) : "0.0";
-          const isVencedor = c.total === maiorVoto && c.total > 0;
-          
-          return `
-            <div class="item ${isVencedor ? 'vencedor' : ''}">
-              <span>
-                ${c.numero.toString().padStart(2, '0')} - ${c.nome.toUpperCase()}
-                ${isVencedor ? ' 🏆' : ''}
-              </span> 
-              <span>
-                ${c.total.toString().padStart(3, '0')} 
-                <span class="porcentagem">(${perc}%)</span>
-              </span>
-            </div>
-          `;
-        }).join('')}
-        
-        <div class="item">
-          <span>VOTOS EM BRANCO</span> 
-          <span>
-            ${data.brancos.toString().padStart(3, '0')}
-            <span class="porcentagem">(${totalGeralCalculado > 0 ? ((data.brancos / totalGeralCalculado) * 100).toFixed(1) : "0.0"}%)</span>
-          </span>
-        </div>
-        
-        <div class="total item">
-          <span>TOTAL DE VOTOS</span> 
-          <span>${totalGeralCalculado.toString().padStart(3, '0')} (100%)</span>
-        </div>
-
-        ${maiorVoto > 0 ? `
-          <div style="margin-top: 20px; border: 1px double #000; padding: 10px;">
-            <strong>RESULTADO FINAL:</strong><br>
-            A CHAPA MAIS VOTADA FOI A QUE OBTEVE ${maiorVoto} VOTOS.
-          </div>
-        ` : ''}
-
-       <div style="margin-top: 50px;">
-          
-          <div class="assinatura" style="margin-bottom: 30px;">
-            Assinatura do Presidente de Mesa
-          </div>
-
-          ${data.relatorio.map(c => `
-            <div class="assinatura" style="margin-top: 40px; width: 70%;">
-              Assinatura: Presidente da ${c.nome.toUpperCase()}
-            </div>
-          `).join('')}
-          
-        </div>
-
-        
-        
-      </body>
-    </html>
-  `);
-  
-  const img = win.document.querySelector('img');
-  if (img.complete) { win.print(); } else { img.onload = () => { win.print(); }; }
-}
-
-
 </script>
-
 </body>
 </html>

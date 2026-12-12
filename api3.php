@@ -60,9 +60,50 @@ try {
             }
         }
 
-        $stmt = $db->prepare("INSERT INTO votos (chapa_id) VALUES (?)");
+        $stmt = $db->prepare("INSERT INTO votos (chapa_id, data_hora) VALUES (?, NOW())");
         $stmt->execute([$chapaId]);
         echo json_encode(['ok' => true]);
+        exit;
+    }
+
+    // ── Lista de votos (data/hora + chapa) — senha no servidor ─
+    if ($acao === 'lista_votos' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        $dados        = json_decode(file_get_contents('php://input'), true);
+        $senhaEnviada = $dados['senha'] ?? '';
+
+        if ($senhaEnviada !== SENHA_BOLETIM) {
+            http_response_code(401);
+            echo json_encode(['ok' => false, 'erro' => 'Senha incorreta.']);
+            exit;
+        }
+
+        $stmt = $db->query("
+            SELECT
+                v.id,
+                v.data_hora,
+                CASE
+                    WHEN v.chapa_id IS NULL THEN 'Voto em Branco'
+                    ELSE CONCAT(LPAD(c.numero, 2, '0'), ' — ', c.nome)
+                END AS escolha,
+                c.numero AS chapa_numero,
+                c.nome   AS chapa_nome
+            FROM votos v
+            LEFT JOIN chapas c ON c.id = v.chapa_id
+            ORDER BY v.data_hora DESC, v.id DESC
+        ");
+        $votos = $stmt->fetchAll();
+
+        foreach ($votos as &$voto) {
+            $voto['id']          = (int)$voto['id'];
+            $voto['chapa_numero'] = $voto['chapa_numero'] !== null ? (int)$voto['chapa_numero'] : null;
+        }
+        unset($voto);
+
+        echo json_encode([
+            'ok'    => true,
+            'total' => count($votos),
+            'votos' => $votos,
+        ]);
         exit;
     }
 
